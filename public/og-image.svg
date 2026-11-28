@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Tonle Verde Group">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f5f52"/>
+      <stop offset="1" stop-color="#07332c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.8" cy="0.15" r="0.6">
+      <stop offset="0" stop-color="#e8998d" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#e8998d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <g transform="translate(96 150)">
+    <path d="M44 0C16 22 4 52 44 104C84 52 72 22 44 0Z" fill="#e8998d"/>
+    <path d="M44 18v70" stroke="#faf7f1" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+    <text x="112" y="52" fill="#faf7f1" font-family="Fraunces, Georgia, serif" font-size="58" font-weight="600">Tonle Verde</text>
+    <text x="115" y="92" fill="#faf7f1" font-family="Inter, sans-serif" font-size="20" font-weight="600" letter-spacing="10" opacity="0.65">GROUP</text>
+    <text x="0" y="190" fill="#faf7f1" font-family="Fraunces, Georgia, serif" font-size="40" opacity="0.95">Building communities, growing together.</text>
+    <text x="0" y="238" fill="#faf7f1" font-family="Inter, sans-serif" font-size="20" opacity="0.6">Fictional demo · Phnom Penh, Cambodia · Since 2006</text>
+  </g>
+  <g stroke="#faf7f1" stroke-width="2" opacity="0.08" fill="none">
+    <path d="M820 630c0-180 90-300 270-330-30 180-120 280-270 330Z"/>
+    <path d="M820 630c-120-90-180-210-180-360 120 60 180 180 180 360Z"/>
+  </g>
+</svg>

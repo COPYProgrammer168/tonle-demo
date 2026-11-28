@@ -1,0 +1,133 @@
+<?php
+
+return [
+    'saved' => 'Saved.',
+    'deleted' => 'Deleted.',
+    'confirm_delete' => 'Delete this record? This cannot be undone.',
+
+    'login' => [
+        'title' => 'Admin sign in',
+        'subtitle' => 'Tonle Verde Group demo administration.',
+        'email' => 'Email',
+        'password' => 'Password',
+        'remember' => 'Remember me',
+        'submit' => 'Sign in',
+        'demo' => 'Demo account: admin@tonleverdeg.example / ChangeMe123!',
+    ],
+
+    'nav' => [
+        'dashboard' => 'Dashboard',
+        'jobs' => 'Jobs',
+        'projects' => 'Projects',
+        'news' => 'News',
+        'pages' => 'Page Content',
+        'applications' => 'Applications',
+        'logout' => 'Log out',
+        'view_site' => 'View site',
+        'admin' => 'Admin',
+    ],
+
+    'dashboard' => [
+        'title' => 'Dashboard',
+        'welcome' => 'Welcome back.',
+        'jobs' => 'Jobs',
+        'projects' => 'Projects',
+        'news' => 'News posts',
+        'applications' => 'Applications',
+        'new_applications' => 'New applications',
+    ],
+
+    'jobs' => [
+        'title' => 'Jobs',
+        'new' => 'New job',
+        'edit' => 'Edit job',
+        'empty' => 'No jobs yet.',
+    ],
+
+    'projects' => [
+        'title' => 'Projects',
+        'new' => 'New project',
+        'edit' => 'Edit project',
+        'empty' => 'No projects yet.',
+    ],
+
+    'news' => [
+        'title' => 'News',
+        'new' => 'New post',
+        'edit' => 'Edit post',
+        'empty' => 'No posts yet.',
+    ],
+
+    'pages' => [
+        'title' => 'Page Content',
+        'intro' => 'Manage the images, titles and sub-text shown on each page.',
+        'new' => 'New section',
+        'edit' => 'Edit section',
+        'empty' => 'No page sections yet.',
+        'no_image' => 'No image',
+        'active' => 'Active',
+        'inactive' => 'Hidden',
+        'sections' => [
+            'hero' => 'Hero banner',
+            'story' => 'Story block',
+            'feature' => 'Feature block',
+        ],
+    ],
+
+    'applications' => [
+        'title' => 'Applications',
+        'empty' => 'No applications yet.',
+        'role' => 'Role',
+        'applicant' => 'Applicant',
+        'applied' => 'Applied',
+        'status' => 'Status',
+        'cv' => 'Download CV',
+        'new' => 'New',
+        'reviewing' => 'Reviewing',
+        'interview' => 'Interview',
+        'rejected' => 'Rejected',
+    ],
+
+    'fields' => [
+        'title_en' => 'Title (English)',
+        'title_km' => 'Title (Khmer)',
+        'name_en' => 'Name (English)',
+        'name_km' => 'Name (Khmer)',
+        'slug' => 'Slug',
+        'department' => 'Department',
+        'type' => 'Type',
+        'location_en' => 'Location (English)',
+        'location_km' => 'Location (Khmer)',
+        'status' => 'Status',
+        'description_en' => 'Description (English)',
+        'description_km' => 'Description (Khmer)',
+        'responsibilities_en' => 'Responsibilities (English)',
+        'responsibilities_km' => 'Responsibilities (Khmer)',
+        'requirements_en' => 'Requirements (English)',
+        'requirements_km' => 'Requirements (Khmer)',
+        'body_en' => 'Body (English)',
+        'body_km' => 'Body (Khmer)',
+        'category_en' => 'Category (English)',
+        'category_km' => 'Category (Khmer)',
+        'page' => 'Page',
+        'section' => 'Section',
+        'subtitle_en' => 'Sub-text (English)',
+        'subtitle_km' => 'Sub-text (Khmer)',
+        'image' => 'Image',
+        'image_upload' => 'Image upload',
+        'image_path' => 'Image path (optional)',
+        'sort_order' => 'Sort order',
+        'is_active' => 'Visible on site',
+        'published_at' => 'Published at',
+        'gallery' => 'Gallery images (comma separated paths)',
+    ],
+
+    'actions' => [
+        'create' => 'Create',
+        'save' => 'Save',
+        'cancel' => 'Cancel',
+        'edit' => 'Edit',
+        'delete' => 'Delete',
+        'back' => 'Back',
+    ],
+];
