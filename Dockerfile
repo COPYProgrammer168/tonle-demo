@@ -16,8 +16,10 @@ RUN npm run build
 
 # ----------------------------------------------------------------------------
 # Stage 2 — PHP runtime (FrankenPHP) with the extensions Laravel needs.
+# PHP 8.4: the lockfile resolves Symfony 8.1 packages that require PHP >= 8.4.1
+# (composer.json allows ^8.2, so 8.4 is compatible).
 # ----------------------------------------------------------------------------
-FROM dunglas/frankenphp:1-php8.3-bookworm AS app
+FROM dunglas/frankenphp:1-php8.4-bookworm AS app
 
 # Extensions required by the app (intl, zip, pdo_pgsql/pgsql, gd, opcache, exif).
 RUN install-php-extensions intl zip pdo_pgsql pgsql gd opcache exif
