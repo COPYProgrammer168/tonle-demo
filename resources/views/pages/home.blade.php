@@ -123,21 +123,6 @@
                                         {{ $titleLead }}<span class="hero-headline-accent">{{ $titleAccent }}</span>
                                     </h1>
                                 </div>
-
-                                <div class="mt-8 overflow-hidden pb-[0.32em]">
-                                    <div data-hero-line style="transform: translateY(115%); opacity: 0;">
-                                        <a href="{{ $href }}" class="hero-cta" data-hero-cta>
-                                            <span class="hero-cta-pill">
-                                                <span>{{ $slide['cta'] }}</span>
-                                                <span class="hero-cta-badge" aria-hidden="true">
-                                                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none">
-                                                        <path d="M4 10h11m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                                                    </svg>
-                                                </span>
-                                            </span>
-                                        </a>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     @endforeach

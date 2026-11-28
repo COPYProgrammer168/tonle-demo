@@ -38,13 +38,6 @@ return [
             'report' => false,
         ],
 
-        'vercel' => [
-            'driver' => 'local',
-            'root' => '/tmp/tonle-verde-storage',
-            'throw' => false,
-            'report' => false,
-        ],
-
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

@@ -1,0 +1,62 @@
+# syntax=docker/dockerfile:1
+
+# ----------------------------------------------------------------------------
+# Stage 1 — build the front-end assets (Vite/Tailwind) with Node.
+# ----------------------------------------------------------------------------
+FROM node:22-bookworm-slim AS node
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+RUN npm run build
+
+
+# ----------------------------------------------------------------------------
+# Stage 2 — PHP runtime (FrankenPHP) with the extensions Laravel needs.
+# ----------------------------------------------------------------------------
+FROM dunglas/frankenphp:1-php8.3-bookworm AS app
+
+# Extensions required by the app (intl, zip, pdo_pgsql/pgsql, gd, opcache, exif).
+RUN install-php-extensions intl zip pdo_pgsql pgsql gd opcache exif
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+
+# Install PHP dependencies first (better layer caching). No scripts yet: the
+# app is booted later, after the source is copied in.
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --no-progress --no-scripts \
+        --optimize-autoloader --prefer-dist
+
+# Application source (node_modules, vendor, .env and build output are excluded
+# via .dockerignore — the image must never contain .env).
+COPY . .
+
+# Authoritative autoloader + safe, non-config caches only. Config is NEVER
+# cached at build time; it is resolved from the runtime environment.
+RUN composer dump-autoload --no-dev --classmap-authoritative \
+        && php artisan event:cache \
+        && php artisan view:cache
+
+# Bring in the compiled assets produced by the Node stage.
+COPY --from=node /app/public/build /app/public/build
+
+# FrankenPHP / Caddy configuration and the container entrypoint.
+COPY Caddyfile /etc/frankenphp/Caddyfile
+COPY docker/entrypoint.sh /app/docker/entrypoint.sh
+
+# Writable runtime directories + permissions for the unprivileged user.
+RUN chmod +x /app/docker/entrypoint.sh \
+        && mkdir -p storage/framework/cache/data storage/framework/sessions \
+                   storage/framework/views storage/logs bootstrap/cache \
+        && chown -R www-data:www-data storage bootstrap/cache
+
+USER www-data
+
+EXPOSE 80
+
+ENTRYPOINT ["/app/docker/entrypoint.sh"]
