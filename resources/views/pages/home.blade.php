@@ -158,19 +158,6 @@
                             <span class="hero-progress-bar" data-hero-progress></span>
                         </span>
                     </div>
-
-                    <div class="flex items-center gap-2">
-                        <button type="button" class="hero-arrow-btn" data-hero-prev aria-label="{{ __('site.actions.previous') }}">
-                            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                                <path d="M16 10H5m0 0 4-4m-4 4 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </button>
-                        <button type="button" class="hero-arrow-btn" data-hero-next aria-label="{{ __('site.actions.next') }}">
-                            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                                <path d="M4 10h11m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </button>
-                    </div>
                 </x-container>
             </div>
         @endif

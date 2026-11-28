@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 
-const AUTOPLAY_INTERVAL = 6000;
+    const AUTOPLAY_INTERVAL = 3000;
 const TRANSITION_DURATION = 1.3;
 const TEXT_OUT_DURATION = 0.5;
 const TEXT_IN_LEAD = 0.4;
@@ -29,8 +29,6 @@ export default function heroSlider(root) {
     const ctas = copies.map((copy) => copy.querySelector('[data-hero-cta]'));
     const progressBar = root.querySelector('[data-hero-progress]');
     const counterEl = root.querySelector('[data-hero-counter]');
-    const prevBtn = root.querySelector('[data-hero-prev]');
-    const nextBtn = root.querySelector('[data-hero-next]');
 
     const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let reduced = reduceQuery.matches;
@@ -814,8 +812,6 @@ export default function heroSlider(root) {
     root.addEventListener('pointerleave', onHeroPointerLeave);
     root.addEventListener('focusin', onFocusIn);
     root.addEventListener('focusout', onFocusOut);
-    prevBtn?.addEventListener('click', () => go(-1));
-    nextBtn?.addEventListener('click', () => go(1));
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
