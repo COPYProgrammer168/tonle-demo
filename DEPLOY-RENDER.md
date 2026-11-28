@@ -129,7 +129,24 @@ git commit -m "Deploy to Render (Docker)"
 git push
 ```
 
-## 8. Backups & restore (PostgreSQL)
+## 8. Populate the database (SQLite → Postgres)
+
+The local demo data lives in `database/database.sqlite` (not shipped in the image).
+Copy it into the Neon/Render database from your machine:
+
+```bash
+# Use the UNPOOLED URL (host WITHOUT "-pooler").
+php artisan tonle:sqlite-to-pgsql --backup --url="postgresql://...@<host>/neondb?sslmode=require"
+```
+
+This copies rows (users, projects, news, job openings, page sections, …) and resets
+the id sequences. `--truncate` clears the target tables first; `--backup` also writes
+a copy of the SQLite file to `backups/`.
+
+Alternatively, let Render seed fresh demo content: set `SEED_DEMO=true` for one
+deploy (the entrypoint seeds only when the DB is empty), then set it back to `false`.
+
+## 9. Backups & restore (PostgreSQL)
 
 Render's **free** Postgres has **no automatic backups**. Use the included scripts
 (`pg_dump` / `psql`) from your machine or a scheduled job. The dump is written to
@@ -168,7 +185,7 @@ or a paid Render Cron Job. Retain several days of dumps.
 bucket, which Render does not back up. Enable versioning/lifecycle rules on the
 bucket (R2/Supabase) or replicate to a second bucket.
 
-## 9. Logs & troubleshooting
+## 10. Logs & troubleshooting
 
 - **Logs:** Render dashboard → the service → **Logs** (or `render logs`).
 - **"No open ports detected"** — the server is not listening on `0.0.0.0:$PORT`.
