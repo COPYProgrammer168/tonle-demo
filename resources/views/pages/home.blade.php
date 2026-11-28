@@ -161,7 +161,7 @@
                 @foreach ($subsidiaries as $subsidiary)
                     @php $key = $subsidiary['key']; @endphp
                     <a href="{{ route('businesses') }}"
-                       class="group relative block aspect-[3/4] overflow-hidden rounded-[2rem] shadow-soft">
+                       class="card-float group relative block aspect-[3/4] overflow-hidden rounded-[2rem] shadow-soft">
                         <x-media :src="'images/business-'.$key.'.jpg'" :variant="$key" :alt="$subsidiary['name']" ratio="h-full" class="card-media h-full w-full" />
                         <div class="absolute inset-0 bg-gradient-to-t from-primary-deep/90 via-primary-deep/25 to-transparent" aria-hidden="true"></div>
 
