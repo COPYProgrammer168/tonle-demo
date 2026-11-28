@@ -7,6 +7,21 @@ if [ -z "${APP_KEY:-}" ]; then
   exit 1
 fi
 
+# Validate the key format/length so a placeholder (e.g. base64:REPLACE_WITH_...)
+# fails here with a clear message instead of a vague 500 at runtime.
+case "$APP_KEY" in
+  base64:*) ;;
+  *)
+    echo "ERROR: APP_KEY must use the base64: format. Run 'php artisan key:generate --show'." >&2
+    exit 1
+    ;;
+esac
+KEY_BYTES=$(printf '%s' "${APP_KEY#base64:}" | base64 -d 2>/dev/null | wc -c | tr -d ' ')
+if [ "$KEY_BYTES" != "32" ]; then
+  echo "ERROR: APP_KEY must decode to 32 bytes (got '${KEY_BYTES}'). Run 'php artisan key:generate --show'." >&2
+  exit 1
+fi
+
 if [ -z "${DB_HOST:-}" ]; then
   echo "ERROR: DB_HOST is not set. Configure the PostgreSQL host in your environment." >&2
   exit 1
