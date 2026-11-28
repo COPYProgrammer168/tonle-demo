@@ -1,3 +1,7 @@
+{
+	admin off
+}
+
 # FrankenPHP / Caddy site definition.
 # Listens on all interfaces on $PORT (Render provides PORT; defaults to 80).
 :{$PORT:80} {
