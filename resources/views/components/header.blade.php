@@ -38,7 +38,7 @@
          :data-solid="solid ? 'true' : 'false'"
          :class="[
                 navHidden && ! menuOpen ? '-translate-y-24 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100',
-                solid ? 'border-line/60 bg-cream/80 shadow-soft backdrop-blur-xl' : 'border-transparent bg-transparent shadow-none',
+                solid ? 'border-cream/10 bg-primary-deep/90 shadow-lift backdrop-blur-xl sm:py-1.5' : 'border-transparent bg-transparent shadow-none',
             ]"
          class="fixed top-3 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-[1280px] -translate-x-1/2 items-center justify-between gap-2 rounded-full border px-2.5 py-1.5 transition-all duration-300 sm:top-4 sm:px-3 sm:py-2 will-change-transform">
 
@@ -46,7 +46,7 @@
             <span x-show="! solid" class="wordmark-on-dark">
                 <x-wordmark variant="light" class="h-8 xl:h-9" />
             </span>
-            <span x-show="solid" x-cloak>
+            <span x-show="solid" x-cloak class="text-cream">
                 <x-wordmark class="h-8 xl:h-9" />
             </span>
         </a>
@@ -68,7 +68,7 @@
                    @mouseenter="setIndicator($el)"
                    @focus="setIndicator($el)"
                    @if ($activeRoute === $item['route'] || request()->routeIs($item['route'].'.*')) aria-current="page" @endif
-                   :class="[solid ? 'text-warm-gray hover:text-primary' : 'text-cream/80 hover:text-cream', activeIndex === {{ $index }} ? (solid ? 'text-primary' : 'text-cream') : '']"
+                   :class="[solid ? 'text-cream/80 hover:text-cream' : 'text-cream/80 hover:text-cream', activeIndex === {{ $index }} ? 'text-cream' : '']"
                    class="relative z-10 whitespace-nowrap rounded-full px-4 py-2 font-sub text-[17px] font-medium transition-colors 2xl:text-[18px]">
                     {{ $item['label'] }}
                 </a>
@@ -142,21 +142,6 @@
                             </span>
                         </a>
                     </div>
-
-                    <div class="mt-2 border-t border-line/70 px-3 pb-1 pt-3">
-                        <p class="text-[0.65rem] font-semibold uppercase tracking-widest text-warm-gray">{{ __('site.footer.follow') }}</p>
-                        <div class="mt-2 flex items-center gap-2">
-                            @foreach (config('brand.social') as $social)
-                                <a href="{{ $social['url'] }}"
-                                   target="_blank"
-                                   rel="noopener noreferrer"
-                                   aria-label="{{ $social['label'] }}"
-                                   class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-primary transition-colors hover:border-accent hover:bg-accent hover:text-primary-deep">
-                                    <x-social-icon :name="$social['key']" class="h-4 w-4" />
-                                </a>
-                            @endforeach
-                        </div>
-                    </div>
                 </div>
             </div>
 
@@ -167,7 +152,7 @@
                     :aria-expanded="menuOpen"
                     aria-controls="mobile-menu"
                     :aria-label="menuOpen ? '{{ __('site.header.close') }}' : '{{ __('site.header.menu') }}'"
-                    :class="solid ? 'border-line text-primary hover:bg-primary-soft' : 'border-cream/30 text-cream hover:bg-cream/10'"
+                    :class="'border-cream/30 text-cream hover:bg-cream/10'"
                     class="inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors sm:h-10 sm:w-10 lg:hidden">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>

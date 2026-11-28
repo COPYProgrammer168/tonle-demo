@@ -13,11 +13,9 @@
     // issues arise.
     $ordered = ['km', 'en'];
 
-    // The overlay always sits on the dark green panel, so it is locked to the
-    // on-dark palette. The navbar toggle follows the glass/solid state.
-    $stateExpr = $isOverlay
-        ? "'lang-on-dark'"
-        : "solid ? 'lang-on-light' : 'lang-on-dark'";
+    // The navbar is dark-green in both the transparent (hero) and scrolled
+    // states, so the toggle always uses the on-dark palette.
+    $stateExpr = "'lang-on-dark'";
 @endphp
 
 <div class="lang-toggle inline-flex items-center font-sub uppercase {{ $class }}"

@@ -143,6 +143,13 @@
                             <span class="hero-progress-bar" data-hero-progress></span>
                         </span>
                     </div>
+
+                    {{-- Social links, bottom-right (same baseline as the counter). --}}
+                    <x-social-links
+                        data-reveal="fade-in"
+                        data-reveal-delay="700"
+                        wrapper-class="hidden md:flex flex-wrap items-center gap-x-4 gap-y-1"
+                        link-class="link-underline inline-flex items-center gap-1 text-xs transition-colors hover:text-accent text-cream/90" />
                 </x-container>
             </div>
         @endif

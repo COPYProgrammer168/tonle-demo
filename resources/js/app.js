@@ -1,4 +1,5 @@
 import '../css/app.css';
+import '../css/scroll-animations.css';
 
 import '@fontsource/playfair-display/latin-600.css';
 import '@fontsource/playfair-display/latin-700.css';
@@ -18,6 +19,7 @@ import './bootstrap';
 import Alpine from 'alpinejs';
 import './preloader.js';
 import './animations.js';
+import './scroll-animations.js';
 import heroSlider from './hero-slider.js';
 
 window.Alpine = Alpine;
@@ -315,7 +317,7 @@ Alpine.data('backToTop', () => ({
             const y = window.scrollY;
             const max = document.documentElement.scrollHeight - window.innerHeight;
 
-            this.show = y > window.innerHeight;
+            this.show = y > 400;
             this.progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
         };
 

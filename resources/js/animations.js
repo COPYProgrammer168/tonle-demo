@@ -304,12 +304,9 @@ function initAnimations() {
         return;
     }
 
-    document.querySelectorAll('[data-reveal]').forEach(reveal);
-    document.querySelectorAll('[data-reveal-image]').forEach(revealImage);
+    // Scroll reveals are handled by scroll-animations.js (IntersectionObserver).
     document.querySelectorAll('[data-mask-reveal]').forEach(maskReveal);
     document.querySelectorAll('[data-parallax]').forEach(parallax);
-    document.querySelectorAll('[data-stagger]').forEach(stagger);
-    autoAnimate();
     pinShowcase();
     ScrollTrigger.refresh();
 

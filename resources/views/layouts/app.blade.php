@@ -47,6 +47,8 @@
 
     <script>
         (() => {
+            document.documentElement.classList.add('js');
+
             try {
                 const force = {{ $forcePreloader ? 'true' : 'false' }};
 
@@ -71,14 +73,16 @@
 
     <noscript>
         <style>
-            [data-reveal]{opacity:1!important;transform:none!important;}
+            [data-reveal],[data-reveal-stagger] > *,[data-stagger] > *{opacity:1!important;transform:none!important;}
             [data-hero-line]{opacity:1!important;transform:none!important;}
             [data-preloader]{display:none!important;}
+            [data-scroll-progress]{display:none!important;}
             .preloader-active [data-navbar]{opacity:1!important;}
         </style>
     </noscript>
 </head>
     <body class="min-h-screen bg-cream text-ink antialiased">
+    <div data-scroll-progress aria-hidden="true"></div>
     {{-- Leaf shape, defined once and reused by the wordmark and footer watermark --}}
     <svg class="absolute h-0 w-0 overflow-hidden" aria-hidden="true" focusable="false">
         <symbol id="leaf-shape" viewBox="0 0 44 48">

@@ -13,11 +13,6 @@
         ['label' => __('site.nav.careers'), 'route' => 'careers'],
     ];
 
-    $socials = collect(config('brand.social'))
-        ->filter(fn ($social) => in_array($social['key'], ['facebook', 'youtube', 'linkedin'], true))
-        ->map(fn ($social) => ['label' => $social['label'], 'url' => $social['url']])
-        ->push(['label' => 'Telegram', 'url' => config('brand.contact.telegram')]);
-
     $newsletterI18n = [
         'success' => __('site.footer.newsletter.success'),
         'error' => __('site.footer.newsletter.error'),
@@ -107,17 +102,7 @@
                 <p>&copy; {{ date('Y') }} {{ config('brand.name') }}</p>
                 <p class="max-w-md text-pretty">{{ __('site.footer.demo') }}</p>
             </div>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-                @foreach ($socials as $social)
-                    <a href="{{ $social['url'] }}"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="link-underline inline-flex items-center gap-1 transition-colors hover:text-accent-light text-cream/90">
-                        {{ $social['label'] }}
-                        <span aria-hidden="true">↗</span>
-                    </a>
-                @endforeach
-            </div>
+            <x-social-links />
         </x-container>
     </div>
 
@@ -126,7 +111,7 @@
         <button type="button"
                 x-show="show"
                 x-cloak
-                x-transition.opacity.duration.200ms
+                x-transition.opacity.duration.300ms
                 @click="toTop()"
                 aria-label="{{ __('site.footer.back_to_top') }}"
                 class="fixed bottom-6 right-6 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full border border-cream/20 bg-primary-deep/90 text-cream shadow-soft backdrop-blur transition-colors hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light">

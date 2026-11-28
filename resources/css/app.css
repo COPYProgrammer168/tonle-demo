@@ -531,7 +531,7 @@
     .lang-toggle {
         --lang-active: var(--color-primary-deep);
         --lang-inactive: var(--color-warm-gray);
-        gap: 0;
+        gap: 0.5rem;
         font-size: 14px;
         letter-spacing: 0.04em;
         line-height: 1;
@@ -548,9 +548,9 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-width: 44px;
+        min-width: 0;
         min-height: 44px;
-        padding-inline: 0.25rem;
+        padding-inline: 0;
         color: var(--lang-inactive);
         font-weight: 400;
         cursor: pointer;
@@ -583,8 +583,8 @@
     .lang-item:not(.is-active)::before {
         content: "";
         position: absolute;
-        left: 0.25rem;
-        right: 0.25rem;
+        left: 0;
+        right: 0;
         bottom: 10px;
         height: 1px;
         background: currentColor;
@@ -608,7 +608,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        margin-inline: 3px;
+        margin-inline: 0;
         color: var(--lang-inactive);
         font-weight: 400;
         user-select: none;
@@ -842,12 +842,10 @@
         0%,
         100% {
             translate: 0 0;
-            opacity: 0.9;
         }
 
         50% {
             translate: 0 -8px;
-            opacity: 1;
         }
     }
 
