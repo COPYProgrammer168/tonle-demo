@@ -57,6 +57,16 @@ RUN chmod +x /app/docker/entrypoint.sh \
                    storage/framework/views storage/logs bootstrap/cache \
         && chown -R www-data:www-data storage bootstrap/cache
 
+# The image ships /usr/local/bin/frankenphp with the cap_net_bind_service file
+# capability. Render runs with capabilities dropped (no_new_privs), and the
+# kernel refuses to exec a capability-bearing binary -> "Operation not permitted".
+# We listen on the high $PORT, so the capability is unnecessary: strip it.
+RUN setcap -r /usr/local/bin/frankenphp || true
+
+# Caddy/FrankenPHP state dirs must be writable by the runtime user.
+RUN mkdir -p /config/caddy /data/caddy \
+        && chown -R www-data:www-data /config/caddy /data/caddy
+
 USER www-data
 
 EXPOSE 80
