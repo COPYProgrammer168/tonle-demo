@@ -524,112 +524,34 @@
     }
 
     /*
-    | Minimal text language toggle ("KM / EN"). No pill, border or background.
-    | Each label reserves the width of its bold copy via a hidden ::after so the
-    | toggle never changes width when the active language switches.
+    |--------------------------------------------------------------------------
+    | Navbar Glass Effect (glassmorphism)
+    |--------------------------------------------------------------------------
+    | Semi-transparent deep-green tint, backdrop-filter blur + saturation,
+    | 1px border, soft drop shadow and subtle top highlight.
     */
-    .lang-toggle {
-        --lang-active: var(--color-primary-deep);
-        --lang-inactive: var(--color-warm-gray);
-        gap: 0.5rem;
-        font-size: 14px;
-        letter-spacing: 0.04em;
-        line-height: 1;
+    .navbar-glass {
+        background-color: rgba(8, 52, 44, 0.45);
+        backdrop-filter: blur(18px) saturate(160%);
+        -webkit-backdrop-filter: blur(18px) saturate(160%);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        transition:
+            background-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Top (transparent over the dark hero) and the mobile overlay panel. */
-    .lang-toggle.lang-on-dark {
-        --lang-active: #ffffff;
-        --lang-inactive: rgba(255, 255, 255, 0.78);
+    .navbar-glass.is-scrolled {
+        background-color: rgba(8, 52, 44, 0.60);
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.15);
     }
 
-    .lang-item {
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 0;
-        min-height: 44px;
-        padding-inline: 0;
-        color: var(--lang-inactive);
-        font-weight: 400;
-        cursor: pointer;
-        text-decoration: none;
-        transition: color 200ms ease;
-    }
-
-    /* Reserve the bold width so switching never shifts the layout. */
-    .lang-item::after {
-        content: attr(data-label);
-        display: block;
-        height: 0;
-        overflow: hidden;
-        visibility: hidden;
-        font-weight: 700;
-    }
-
-    .lang-item.is-active {
-        color: var(--lang-active);
-        font-weight: 700;
-        cursor: default;
-    }
-
-    /* Hover / focus on the inactive label: strong color + thin underline. */
-    .lang-item:not(.is-active):hover,
-    .lang-item:not(.is-active):focus-visible {
-        color: var(--lang-active);
-    }
-
-    .lang-item:not(.is-active)::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 10px;
-        height: 1px;
-        background: currentColor;
-        transform: scaleX(0);
-        transform-origin: left;
-        transition: transform 180ms ease;
-    }
-
-    .lang-item:not(.is-active):hover::before,
-    .lang-item:not(.is-active):focus-visible::before {
-        transform: scaleX(1);
-    }
-
-    .lang-item:focus-visible {
-        outline: 2px solid var(--color-primary-light);
-        outline-offset: 2px;
-        border-radius: 4px;
-    }
-
-    .lang-sep {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        margin-inline: 0;
-        color: var(--lang-inactive);
-        font-weight: 400;
-        user-select: none;
-    }
-
-    /* Mobile overlay: larger type, same minimal look. */
-    .lang-toggle[data-lang-theme='overlay'] {
-        font-size: 18px;
-    }
-
-    @media (min-width: 640px) {
-        .lang-toggle[data-lang-theme='nav'] {
-            font-size: 15px;
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .lang-item,
-        .lang-item::before {
-            transition: none;
-        }
+    .mobile-menu-glass {
+        background-color: rgba(8, 52, 44, 0.88);
+        backdrop-filter: blur(20px) saturate(160%);
+        -webkit-backdrop-filter: blur(20px) saturate(160%);
     }
 }
 

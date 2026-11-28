@@ -1,97 +1,213 @@
 /*
 |--------------------------------------------------------------------------
-| Scroll animations (vanilla IntersectionObserver + CSS)
+| Scroll reveal animations (IntersectionObserver + CSS)
 |--------------------------------------------------------------------------
-| Opt in with:
-|   data-reveal="fade-up | fade-in | fade-left | fade-right | zoom-in"
-|   data-reveal-delay="100"   (ms)
-|   data-reveal-duration="700" (ms)
-|   data-reveal-stagger on a parent -> children reveal 100ms apart
+| - Elements outside the viewport are hidden by JS (.reveal-item) right before
+|   observing, ensuring content remains visible if JS fails.
+| - Elements already inside the viewport at load are revealed immediately
+|   (no flicker).
+| - Auto-selects targets across pages: headings, paragraphs, images, figures,
+|   card-like blocks in grids, CTA links/buttons, and footer columns.
+| - Automatically skips navbar, hero slider & content, and marquee strips.
+| - Applies 100ms stagger for siblings in grids/rows.
+| - Respects prefers-reduced-motion, protects Khmer typography from splitting,
+|   prevents horizontal scrollbars, and re-initialises on dynamic updates.
 |
-| The hero slider is never touched. Content stays visible without JS (the
-| hidden initial state only applies under the `js` class on <html>).
 */
-const REVEAL_SELECTOR = '[data-reveal], [data-reveal-image], [data-reveal-stagger], [data-stagger]';
-const STAGGER_ATTRS = ['data-reveal-stagger', 'data-stagger'];
-const AUTO_SELECTOR = 'main h1, main h2, main h3, main p, main img, main article, main figure';
-const SKIP_SELECTOR = '[data-hero], [data-no-reveal], [data-preloader], header, footer, [data-reveal], [data-reveal-image], [data-reveal-stagger], [data-stagger]';
+
+const SKIP_SELECTOR = [
+    'header',
+    '[data-navbar]',
+    '.navbar-glass',
+    '.nav-desktop',
+    '#mobile-menu',
+    '[data-hero]',
+    '[data-hero] *',
+    '.hero-screen',
+    '.hero-screen *',
+    '[data-hero-slide]',
+    '[data-hero-slide] *',
+    '[data-preloader]',
+    '[data-preloader] *',
+    '.marquee',
+    '.marquee *',
+    '[data-no-reveal]',
+    '[data-no-reveal] *',
+    '[data-scroll-progress]',
+].join(', ');
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const supportsObserver = 'IntersectionObserver' in window;
+const supportsObserver = typeof window !== 'undefined' && 'IntersectionObserver' in window;
 
 let observer = null;
 let mutationObserver = null;
 let scheduled = false;
 
-const isStagger = (el) => STAGGER_ATTRS.some((attr) => el.hasAttribute(attr));
+/**
+ * Check whether an element is currently inside the visible viewport.
+ */
+function isInViewport(el) {
+    if (! el || typeof el.getBoundingClientRect !== 'function') {
+        return false;
+    }
 
+    const rect = el.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const vw = window.innerWidth || document.documentElement.clientWidth;
+
+    return (
+        rect.top < vh * 0.95 &&
+        rect.bottom > 0 &&
+        rect.left < vw &&
+        rect.right > 0 &&
+        (rect.width > 0 || rect.height > 0)
+    );
+}
+
+/**
+ * Reveal an element into view.
+ */
 function markVisible(el) {
     el.classList.add('is-visible');
     observer?.unobserve(el);
 }
 
-function prepare(el, delay) {
-    if (el.dataset.revealBound === '1') {
-        return;
+/**
+ * Prepare an element for scroll reveal.
+ * JS adds the hidden state (.reveal-item) right before observing if outside viewport.
+ */
+function prepareElement(el, delay = 0) {
+    if (! el || el.dataset.revealBound === '1') {
+        return false;
+    }
+
+    // Skip if matches or is inside an ignored container
+    if (el.matches(SKIP_SELECTOR) || el.closest(SKIP_SELECTOR)) {
+        return false;
     }
 
     el.dataset.revealBound = '1';
 
-    if (! el.dataset.reveal) {
-        el.dataset.reveal = el.hasAttribute('data-reveal-image') ? 'zoom-in' : 'fade-up';
-    }
-
-    if (delay) {
-        el.style.setProperty('--reveal-delay', `${delay}ms`);
-    }
-
-    if (el.dataset.revealDelay) {
-        el.style.setProperty('--reveal-delay', `${el.dataset.revealDelay}ms`);
-    }
-
-    if (el.dataset.revealDuration) {
-        el.style.setProperty('--reveal-duration', `${el.dataset.revealDuration}ms`);
-    }
-
+    // Reduced motion or no IntersectionObserver support: reveal immediately
     if (reducedMotion.matches || ! supportsObserver) {
         el.classList.add('is-visible');
-
-        return;
+        return false;
     }
 
+    // Apply animation timings
+    const duration = el.dataset.revealDuration || '700';
+    el.style.setProperty('--reveal-duration', `${duration}ms`);
+
+    const explicitDelay = el.dataset.revealDelay;
+    const computedDelay = explicitDelay !== undefined ? Number(explicitDelay) : delay;
+    if (computedDelay > 0) {
+        el.style.setProperty('--reveal-delay', `${computedDelay}ms`);
+    }
+
+    // Elements already in viewport at load: reveal immediately with NO flicker
+    if (isInViewport(el)) {
+        el.classList.add('is-visible');
+        return 'in-viewport';
+    }
+
+    // Elements outside viewport: add hidden class and observe
+    el.classList.add('reveal-item');
     observer.observe(el);
+    return 'observed';
 }
 
-function prepareStagger(parent) {
-    if (parent.dataset.staggerBound === '1') {
+/**
+ * Find candidate elements to animate without needing manual markup on each tag.
+ */
+function queryRevealCandidates() {
+    const candidates = new Set();
+
+    // 1. Explicitly marked elements
+    document.querySelectorAll('[data-reveal], [data-reveal-image]').forEach((el) => {
+        candidates.add(el);
+    });
+
+    // 2. Direct children of container grids/staggers (e.g. 3 business cards, projects, news, footer)
+    document.querySelectorAll('[data-stagger], [data-reveal-stagger], main .grid, main [class*="grid-cols-"], footer .grid').forEach((grid) => {
+        if (grid.matches(SKIP_SELECTOR) || grid.closest(SKIP_SELECTOR)) {
+            return;
+        }
+
+        const items = [...grid.children].filter((child) => ! child.matches(SKIP_SELECTOR) && ! child.closest(SKIP_SELECTOR));
+        items.forEach((item, index) => {
+            // Apply 100ms stagger for siblings in the same row/grid
+            if (! item.dataset.revealDelay && ! item.hasAttribute('data-reveal-delay')) {
+                const staggerDelay = (index % 6) * 100;
+                item.dataset.computedStagger = String(staggerDelay);
+            }
+            candidates.add(item);
+        });
+    });
+
+    // 3. Headings across main content (h1-h4)
+    document.querySelectorAll('main h1, main h2, main h3, main h4').forEach((heading) => {
+        candidates.add(heading);
+    });
+
+    // 4. Content paragraphs, images, figures, pictures
+    document.querySelectorAll('main p, main img, main picture, main figure').forEach((el) => {
+        candidates.add(el);
+    });
+
+    // 5. Standalone CTA buttons and action links
+    document.querySelectorAll('main button:not([type="hidden"]), main a.hero-cta, main a[class*="rounded-full"][href], main a[class*="btn"]').forEach((el) => {
+        candidates.add(el);
+    });
+
+    // 6. Direct children of main sections when they are distinct content blocks
+    document.querySelectorAll('main > section > *:not(.shell)').forEach((el) => {
+        candidates.add(el);
+    });
+
+    // 7. Footer columns
+    document.querySelectorAll('footer .grid > div, footer .grid > nav').forEach((col) => {
+        candidates.add(col);
+    });
+
+    // Filter out candidates that are inside another already-targeted card/element,
+    // to avoid nested transforms and double animations on children of cards.
+    const filtered = [];
+    const candidateArray = Array.from(candidates);
+
+    for (const el of candidateArray) {
+        if (el.matches(SKIP_SELECTOR) || el.closest(SKIP_SELECTOR)) {
+            continue;
+        }
+
+        // Check if an ancestor (closer than main/footer/body) is also a target card
+        let hasParentTarget = false;
+        let parent = el.parentElement;
+
+        while (parent && parent !== document.body && parent.tagName !== 'MAIN' && parent.tagName !== 'FOOTER' && parent.tagName !== 'SECTION') {
+            if (candidates.has(parent)) {
+                hasParentTarget = true;
+                break;
+            }
+            parent = parent.parentElement;
+        }
+
+        if (! hasParentTarget) {
+            filtered.push(el);
+        }
+    }
+
+    return filtered;
+}
+
+/**
+ * Initialize scroll reveal observer and bind targets.
+ */
+export function initScrollAnimations() {
+    if (! supportsObserver) {
         return;
     }
 
-    parent.dataset.staggerBound = '1';
-
-    const children = [...parent.children].filter((child) => ! child.hasAttribute('data-no-reveal'));
-
-    children.forEach((child, index) => {
-        if (child.dataset.revealBound === '1' || child.hasAttribute('data-reveal') || child.hasAttribute('data-reveal-image')) {
-            return;
-        }
-
-        prepare(child, index * 100);
-    });
-}
-
-function autoReveal() {
-    document.querySelectorAll(AUTO_SELECTOR).forEach((el) => {
-        if (el.dataset.revealBound === '1' || el.closest(SKIP_SELECTOR)) {
-            return;
-        }
-
-        prepare(el, 0);
-    });
-}
-
-export function initScrollAnimations() {
-    if (! observer && supportsObserver) {
+    if (! observer) {
         observer = new IntersectionObserver(
             (entries) => {
                 entries.forEach((entry) => {
@@ -100,21 +216,36 @@ export function initScrollAnimations() {
                     }
                 });
             },
-            { threshold: 0.15, rootMargin: '0px 0px -8% 0px' },
+            { threshold: 0.1, rootMargin: '0px 0px -6% 0px' },
         );
     }
 
-    document.querySelectorAll(REVEAL_SELECTOR).forEach((el) => {
-        if (isStagger(el)) {
-            prepareStagger(el);
-        } else {
-            prepare(el, 0);
+    const targets = queryRevealCandidates();
+    let totalRegistered = 0;
+    let inViewportCount = 0;
+    let observedCount = 0;
+
+    targets.forEach((el) => {
+        const staggerDelay = el.dataset.computedStagger ? Number(el.dataset.computedStagger) : 0;
+        const result = prepareElement(el, staggerDelay);
+
+        if (result) {
+            totalRegistered++;
+            if (result === 'in-viewport') {
+                inViewportCount++;
+            } else if (result === 'observed') {
+                observedCount++;
+            }
         }
     });
 
-    autoReveal();
+    // Temporary confirmation log — remove once verified in DevTools!
+    console.log(`[ScrollAnimations] Registered ${totalRegistered} reveal targets (${inViewportCount} revealed immediately in viewport, ${observedCount} scheduled for scroll reveal).`);
 }
 
+/**
+ * Scroll progress bar at top of page.
+ */
 function initScrollProgress() {
     const bar = document.querySelector('[data-scroll-progress]');
 
@@ -143,6 +274,9 @@ function initScrollProgress() {
     update();
 }
 
+/**
+ * Watch for dynamic content or language switch updates to re-initialise.
+ */
 function watchDynamicContent() {
     if (! supportsObserver || ! document.body) {
         return;
@@ -161,6 +295,11 @@ function watchDynamicContent() {
     });
 
     mutationObserver.observe(document.body, { childList: true, subtree: true });
+
+    // Custom events for explicit re-initialisation
+    window.addEventListener('locale:changed', () => initScrollAnimations());
+    window.addEventListener('content:updated', () => initScrollAnimations());
+    window.addEventListener('preloader:done', () => initScrollAnimations());
 }
 
 function boot() {

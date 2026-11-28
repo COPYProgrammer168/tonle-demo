@@ -38,16 +38,13 @@
          :data-solid="solid ? 'true' : 'false'"
          :class="[
                 navHidden && ! menuOpen ? '-translate-y-24 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100',
-                solid ? 'border-cream/10 bg-primary-deep/90 shadow-lift backdrop-blur-xl sm:py-1.5' : 'border-transparent bg-transparent shadow-none',
+                solid ? 'is-scrolled' : '',
             ]"
-         class="fixed top-3 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-[1280px] -translate-x-1/2 items-center justify-between gap-2 rounded-full border px-2.5 py-1.5 transition-all duration-300 sm:top-4 sm:px-3 sm:py-2 will-change-transform">
+         class="navbar-glass fixed top-3 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-[1280px] -translate-x-1/2 items-center justify-between gap-2 rounded-full px-2.5 py-1.5 transition-all duration-300 sm:top-4 sm:px-3 sm:py-2 will-change-transform">
 
         <a href="{{ route('home') }}" class="shrink-0" aria-label="{{ config('brand.name') }} — {{ __('site.nav.home') }}">
-            <span x-show="! solid" class="wordmark-on-dark">
+            <span class="wordmark-on-dark block">
                 <x-wordmark variant="light" class="h-8 xl:h-9" />
-            </span>
-            <span x-show="solid" x-cloak class="text-cream">
-                <x-wordmark class="h-8 xl:h-9" />
             </span>
         </a>
 
@@ -58,8 +55,7 @@
              @mouseleave="setIndicatorToActive()">
             <span x-ref="indicator"
                   aria-hidden="true"
-                  class="pointer-events-none absolute inset-y-1 rounded-full transition-all duration-300 ease-out motion-reduce:transition-none"
-                  :class="solid ? 'bg-primary-soft/80' : 'bg-cream/15'"
+                  class="pointer-events-none absolute inset-y-1 rounded-full bg-white/15 transition-all duration-300 ease-out motion-reduce:transition-none"
                   :style="'left:' + indicator.left + 'px;width:' + indicator.width + 'px'"></span>
 
             @foreach ($desktopNavItems as $index => $item)
@@ -68,14 +64,14 @@
                    @mouseenter="setIndicator($el)"
                    @focus="setIndicator($el)"
                    @if ($activeRoute === $item['route'] || request()->routeIs($item['route'].'.*')) aria-current="page" @endif
-                   :class="[solid ? 'text-cream/80 hover:text-cream' : 'text-cream/80 hover:text-cream', activeIndex === {{ $index }} ? 'text-cream' : '']"
+                   :class="activeIndex === {{ $index }} ? 'text-white font-semibold' : 'text-white/80 hover:text-white'"
                    class="relative z-10 whitespace-nowrap rounded-full px-4 py-2 font-sub text-[17px] font-medium transition-colors 2xl:text-[18px]">
                     {{ $item['label'] }}
                 </a>
             @endforeach
         </nav>
 
-        <div class="flex shrink-0 items-center gap-2">
+        <div class="flex shrink-0 items-center gap-3 sm:gap-4">
             {{-- Language switcher: inline segmented toggle --}}
             <x-lang-toggle class="hidden sm:inline-flex" />
 
@@ -85,8 +81,7 @@
                         @click="contactOpen = ! contactOpen"
                         :aria-expanded="contactOpen"
                         aria-controls="contact-menu"
-                        :class="solid ? 'bg-primary text-cream hover:bg-primary-dark' : 'bg-accent text-primary-deep hover:bg-accent-dark'"
-                        class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-sub text-sm font-medium tracking-wide shadow-soft transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-light">
+                        class="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-sub text-sm font-semibold tracking-wide text-primary-deep shadow-soft transition-colors duration-300 hover:bg-accent-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light">
                     {{ __('site.actions.contact_us') }}
                     <svg class="h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none" :class="contactOpen && 'rotate-180'" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                         <path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -152,8 +147,7 @@
                     :aria-expanded="menuOpen"
                     aria-controls="mobile-menu"
                     :aria-label="menuOpen ? '{{ __('site.header.close') }}' : '{{ __('site.header.menu') }}'"
-                    :class="'border-cream/30 text-cream hover:bg-cream/10'"
-                    class="inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors sm:h-10 sm:w-10 lg:hidden">
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:bg-white/10 sm:h-10 sm:w-10 lg:hidden">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
                 </svg>
@@ -172,14 +166,14 @@
          aria-label="{{ __('site.header.menu') }}"
          @keydown.escape="closeMenu()"
          @keydown.tab="trapTab($event)"
-         class="fixed inset-0 z-[60] bg-primary-deep text-cream">
+         class="mobile-menu-glass fixed inset-0 z-[60] text-cream">
         <div class="flex h-full flex-col">
             <div class="flex items-center justify-between px-5 py-4">
                 <x-wordmark variant="light" class="h-8" />
 
                 <button type="button"
                         @click="closeMenu()"
-                        class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-cream/25 text-cream transition-colors hover:bg-cream/10"
+                        class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:bg-white/10"
                         aria-label="{{ __('site.header.close') }}">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
@@ -192,7 +186,7 @@
                     <a href="{{ route($item['route']) }}"
                        @click="closeMenu()"
                        style="animation-delay: {{ $loop->index * 50 }}ms"
-                       class="menu-link flex items-center justify-between gap-4 border-b border-cream/10 py-3.5 whitespace-nowrap font-sub text-[clamp(1.25rem,5vw,1.375rem)]">
+                       class="menu-link flex items-center justify-between gap-4 border-b border-white/10 py-3.5 whitespace-nowrap font-sub text-[clamp(1.25rem,5vw,1.375rem)] text-white hover:text-accent">
                         <span>{{ $item['label'] }}</span>
                         <svg class="h-5 w-5 shrink-0 text-accent" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                             <path d="M4 10h11m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -201,19 +195,19 @@
                 @endforeach
             </nav>
 
-            <div class="space-y-5 border-t border-cream/10 px-6 py-6">
+            <div class="space-y-5 border-t border-white/10 px-6 py-6">
                 <x-lang-toggle theme="overlay" class="inline-flex" />
 
-                <div class="space-y-2.5 text-sm text-cream/80">
+                <div class="space-y-2.5 text-sm text-white/80">
                     <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('brand.contact.phone')) }}"
-                       class="flex items-center gap-3 transition-colors hover:text-cream">
+                       class="flex items-center gap-3 transition-colors hover:text-white">
                         <svg class="h-4 w-4 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                             <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
                         </svg>
                         <span>{{ config('brand.contact.phone') }}</span>
                     </a>
                     <a href="mailto:{{ config('brand.contact.email') }}"
-                       class="flex items-center gap-3 transition-colors hover:text-cream">
+                       class="flex items-center gap-3 transition-colors hover:text-white">
                         <svg class="h-4 w-4 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                             <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.6"/>
                             <path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
@@ -223,7 +217,7 @@
                     <a href="{{ config('brand.contact.telegram') }}"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="flex items-center gap-3 transition-colors hover:text-cream">
+                       class="flex items-center gap-3 transition-colors hover:text-white">
                         <x-social-icon name="telegram" class="h-4 w-4 shrink-0 text-accent" />
                         <span>Telegram</span>
                     </a>
@@ -235,13 +229,13 @@
                            target="_blank"
                            rel="noopener noreferrer"
                            aria-label="{{ $social['label'] }}"
-                           class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-cream/20 text-cream/80 transition-colors hover:border-accent hover:bg-accent hover:text-primary-deep">
+                           class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-accent hover:bg-accent hover:text-primary-deep">
                             <x-social-icon :name="$social['key']" class="h-4 w-4" />
                         </a>
                     @endforeach
                 </div>
 
-                <p class="text-xs text-cream/60">{{ config('brand.headquarters') }}, {{ config('brand.country') }}</p>
+                <p class="text-xs text-white/60">{{ config('brand.headquarters') }}, {{ config('brand.country') }}</p>
             </div>
         </div>
     </div>
