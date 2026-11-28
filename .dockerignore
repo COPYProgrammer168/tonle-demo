@@ -5,6 +5,7 @@ vendor
 public/build
 public/hot
 public/storage
+backups
 storage/logs/*
 storage/framework/cache/*
 storage/framework/sessions/*

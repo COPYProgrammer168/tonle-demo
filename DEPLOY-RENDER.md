@@ -124,7 +124,46 @@ git commit -m "Deploy to Render (Docker)"
 git push
 ```
 
-## 8. Logs & troubleshooting
+## 8. Backups & restore (PostgreSQL)
+
+Render's **free** Postgres has **no automatic backups**. Use the included scripts
+(`pg_dump` / `psql`) from your machine or a scheduled job. The dump is written to
+`backups/` (gitignored) — keep it **outside** the container (Render's disk is
+ephemeral); download it or push it to your S3 bucket.
+
+**Back up:**
+
+```bash
+# Requires postgresql-client (pg_dump). Use the production DB env vars.
+export DB_HOST=... DB_PORT=5432 DB_DATABASE=... DB_USERNAME=... DB_PASSWORD=...
+export DB_SSLMODE=require
+sh scripts/backup-db.sh
+# -> backups/tonle_verde-<UTC timestamp>.sql.gz
+```
+
+Or with a single URL:
+
+```bash
+DB_URL="postgresql://user:pass@host:5432/db?sslmode=require" sh scripts/backup-db.sh
+```
+
+**Restore** (the dump is created with `--clean --if-exists`, so it replaces the
+existing objects — target the correct database):
+
+```bash
+export DB_HOST=... DB_PORT=5432 DB_DATABASE=... DB_USERNAME=... DB_PASSWORD=...
+export DB_SSLMODE=require
+sh scripts/restore-db.sh backups/tonle_verde-20260101T000000Z.sql.gz
+```
+
+**Automate (optional):** run `backup-db.sh` from a nightly `cron` on your machine,
+or a paid Render Cron Job. Retain several days of dumps.
+
+**Also back up object storage:** CVs and public uploads live in the S3-compatible
+bucket, which Render does not back up. Enable versioning/lifecycle rules on the
+bucket (R2/Supabase) or replicate to a second bucket.
+
+## 9. Logs & troubleshooting
 
 - **Logs:** Render dashboard → the service → **Logs** (or `render logs`).
 - **"No open ports detected"** — the server is not listening on `0.0.0.0:$PORT`.
