@@ -45,6 +45,10 @@ services:
         sync: false
       - key: DB_PASSWORD
         sync: false
+      # Optional but recommended: Neon unpooled URL (host without "-pooler")
+      # so migrations/DDL do not abort on the PgBouncer transaction pooler.
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
       - key: AWS_ACCESS_KEY_ID
         sync: false
       - key: AWS_SECRET_ACCESS_KEY

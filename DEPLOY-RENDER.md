@@ -76,6 +76,11 @@ Render free services do not include a database. Create one:
 - **Render Postgres**, **Neon**, **Supabase**, or **RDS**.
 - Copy the **external** connection details into `DB_HOST/DB_PORT/DB_DATABASE/DB_USERNAME/DB_PASSWORD`.
 - Set `DB_SSLMODE=require` (most managed providers require TLS).
+- **Neon:** also set `DATABASE_URL_UNPOOLED` (the connection URL whose host has
+  **no** `-pooler`). The entrypoint uses it for migrations because Neon's pooled
+  (PgBouncer transaction-mode) endpoint aborts multi-statement migrations with
+  `SQLSTATE[25P02] ... current transaction is aborted`. App runtime can stay on
+  the pooled `DB_HOST`.
 - Migrations run automatically on deploy (`RUN_MIGRATIONS=true`). To run them
   manually from your machine against production:
 
@@ -174,5 +179,8 @@ bucket (R2/Supabase) or replicate to a second bucket.
 - **500 after deploy** — read the logs; usually a DB env var is wrong/unset
   (`DB_HOST`, `DB_PASSWORD`, `DB_SSLMODE`) or migrations failed. Fix the env var and
   redeploy (config is **not** cached, so no rebuild is needed for env changes).
+- **`SQLSTATE[25P02] ... current transaction is aborted` during migrations** — you are
+  migrating through Neon's pooled endpoint. Set `DATABASE_URL_UNPOOLED` (host without
+  `-pooler`) and redeploy; the entrypoint uses it for `php artisan migrate`.
 - **Slow first request** — the free service was asleep; the first request wakes it
   (≈1 min). Subsequent requests are fast.

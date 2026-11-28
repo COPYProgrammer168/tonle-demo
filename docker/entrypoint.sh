@@ -13,9 +13,16 @@ if [ -z "${DB_HOST:-}" ]; then
 fi
 
 # (b) Optional migrations (a single free instance => no concurrency problem).
+#     Use the UNPOOLED Neon endpoint for DDL when available: the pooled
+#     (PgBouncer transaction-mode) endpoint aborts multi-statement migrations
+#     with "current transaction is aborted".
 if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
   echo "Running migrations..."
-  php artisan migrate --force
+  if [ -n "${DATABASE_URL_UNPOOLED:-}" ]; then
+    DB_URL="$DATABASE_URL_UNPOOLED" php artisan migrate --force
+  else
+    php artisan migrate --force
+  fi
 fi
 
 # (c) Optional demo seed — ONLY when the database is empty, so redeploys never
